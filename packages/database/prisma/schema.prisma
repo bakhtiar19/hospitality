@@ -39,6 +39,8 @@ model Property {
   housekeepingTasks HousekeepingTask[]
   nightAudits      NightAudit[]
   otaSettlements   OtaSettlement[]
+  chartOfAccounts  ChartOfAccount[]
+  journalEntries   JournalEntry[]
 
   @@map("properties")
 }
@@ -61,9 +63,10 @@ model User {
   createdAt    DateTime  @default(now()) @db.Timestamptz()
   updatedAt    DateTime  @updatedAt @db.Timestamptz()
 
-  property  Property   @relation(fields: [propertyId], references: [id], onDelete: Cascade)
-  userRoles UserRole[]
-  auditLogs AuditLog[]
+  property       Property       @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  userRoles      UserRole[]
+  auditLogs      AuditLog[]
+  journalEntries JournalEntry[]
 
   @@index([propertyId])
   @@map("users")
@@ -660,4 +663,77 @@ model OtaSettlement {
   @@unique([propertyId, otaBookingCode])
   @@index([propertyId, status])
   @@map("ota_settlements")
+}
+
+// ----------------------------------------------------
+// FINANCE: CHART OF ACCOUNTS & MANUAL JOURNAL ENTRIES
+// ----------------------------------------------------
+model ChartOfAccount {
+  id                 String    @id @default(uuid()) @db.Uuid
+  propertyId         String    @db.Uuid
+  code               String    @db.VarChar(50)
+  name               String    @db.VarChar(150)
+  accountType        String    @db.VarChar(50)
+  normalBalance      String    @db.VarChar(10)
+  parentId           String?   @db.Uuid
+  openingBalance     BigInt    @default(0)
+  openingBalanceDate DateTime? @db.Date
+  description        String?   @db.Text
+  isActive           Boolean   @default(true)
+  createdAt          DateTime  @default(now()) @db.Timestamptz()
+  updatedAt          DateTime  @updatedAt @db.Timestamptz()
+
+  property     Property         @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  parent       ChartOfAccount?  @relation("CoaHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children     ChartOfAccount[] @relation("CoaHierarchy")
+  journalLines JournalLine[]
+
+  @@unique([propertyId, code])
+  @@index([propertyId, accountType])
+  @@index([propertyId, isActive])
+  @@map("chart_of_accounts")
+}
+
+model JournalEntry {
+  id          String    @id @default(uuid()) @db.Uuid
+  propertyId  String    @db.Uuid
+  entryNumber String    @db.VarChar(50)
+  entryDate   DateTime  @db.Date
+  description String    @db.Text
+  reference   String?   @db.VarChar(100)
+  source      String    @default("MANUAL") @db.VarChar(30)
+  status      String    @default("POSTED") @db.VarChar(20)
+  totalDebit  BigInt    @default(0)
+  totalCredit BigInt    @default(0)
+  createdById String?   @db.Uuid
+  postedAt    DateTime? @db.Timestamptz()
+  voidedAt    DateTime? @db.Timestamptz()
+  createdAt   DateTime  @default(now()) @db.Timestamptz()
+  updatedAt   DateTime  @updatedAt @db.Timestamptz()
+
+  property  Property      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  createdBy User?         @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  lines     JournalLine[]
+
+  @@unique([propertyId, entryNumber])
+  @@index([propertyId, entryDate])
+  @@index([propertyId, status])
+  @@map("journal_entries")
+}
+
+model JournalLine {
+  id             String  @id @default(uuid()) @db.Uuid
+  journalEntryId String  @db.Uuid
+  accountId      String  @db.Uuid
+  lineOrder      Int     @default(0)
+  debit          BigInt  @default(0)
+  credit         BigInt  @default(0)
+  memo           String? @db.Text
+
+  journalEntry JournalEntry   @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
+  account      ChartOfAccount @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  @@index([journalEntryId])
+  @@index([accountId])
+  @@map("journal_lines")
 }

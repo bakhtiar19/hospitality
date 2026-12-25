@@ -16,6 +16,8 @@ import { ChannelManagerModule } from './modules/channels/channel-manager.module.
 import { PaymentsModule } from './modules/payments/payments.module.js';
 import { CrmModule } from './modules/crm/crm.module.js';
 import { PmsModule } from './modules/pms/pms.module.js';
+import { FinanceModule } from './modules/finance/finance.module.js';
+import { ReportsModule } from './modules/reports/reports.module.js';
 import { RateLimitMiddleware, SecurityHeadersMiddleware } from './common/middleware/security.middleware.js';
 
 @Module({
@@ -37,6 +39,8 @@ import { RateLimitMiddleware, SecurityHeadersMiddleware } from './common/middlew
     PaymentsModule,
     CrmModule,
     PmsModule,
+    FinanceModule,
+    ReportsModule,
   ],
 })
 export class AppModule implements NestModule {

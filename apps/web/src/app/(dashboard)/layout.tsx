@@ -14,6 +14,7 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const [commandOpen, setCommandOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
 
@@ -42,13 +43,16 @@ export default function DashboardLayout({
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background">
-      {/* Collapsible Left Sidebar */}
-      <Sidebar />
+      {/* Collapsible Left Sidebar (Desktop) & Drawer (Mobile) */}
+      <Sidebar mobileOpen={mobileMenuOpen} onCloseMobile={() => setMobileMenuOpen(false)} />
 
       {/* Main Content Area */}
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
-        <Topbar onOpenCommand={() => setCommandOpen(true)} />
-        <main className="flex-1 overflow-y-auto p-6 md:p-8 bg-muted/20">
+        <Topbar
+          onOpenCommand={() => setCommandOpen(true)}
+          onOpenMobileMenu={() => setMobileMenuOpen(true)}
+        />
+        <main className="flex-1 overflow-y-auto p-3.5 sm:p-6 md:p-8 bg-muted/20">
           {children}
         </main>
       </div>

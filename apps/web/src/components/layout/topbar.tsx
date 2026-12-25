@@ -16,6 +16,7 @@ import {
   ChevronDown,
   Check,
   Crown,
+  Menu,
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useI18n } from '../../providers/intl-provider';
@@ -25,6 +26,7 @@ import { apiRequest } from '../../lib/api-client';
 
 interface TopbarProps {
   onOpenCommand: () => void;
+  onOpenMobileMenu?: () => void;
 }
 
 interface AdminPropSummary {
@@ -35,7 +37,7 @@ interface AdminPropSummary {
   isActive: boolean;
 }
 
-export function Topbar({ onOpenCommand }: TopbarProps) {
+export function Topbar({ onOpenCommand, onOpenMobileMenu }: TopbarProps) {
   const { theme, setTheme } = useTheme();
   const { locale, setLocale, t } = useI18n();
   const { user, isSuperAdmin, activePropertyId, switchProperty, dbSynced, logout } = useAuth();
@@ -64,34 +66,44 @@ export function Topbar({ onOpenCommand }: TopbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-20 flex items-center justify-between h-16 px-6 bg-card border-b border-border shadow-xs">
-      {/* Left: Active Tenant Hotel Badge (Switcher only for SUPER_ADMIN) & Search Bar */}
-      <div className="flex items-center gap-4 flex-1 max-w-xl">
-        <div className="relative">
+    <header className="sticky top-0 z-20 flex items-center justify-between h-14 sm:h-16 px-3 sm:px-6 bg-card border-b border-border shadow-xs gap-2">
+      {/* Left: Mobile Menu Button + Active Tenant Hotel Badge */}
+      <div className="flex items-center gap-2 sm:gap-4 flex-1 min-w-0 max-w-xl">
+        {onOpenMobileMenu && (
+          <button
+            type="button"
+            onClick={onOpenMobileMenu}
+            className="md:hidden p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors flex-shrink-0"
+            aria-label="Buka menu navigasi"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+        )}
+        <div className="relative min-w-0">
           {isSuperAdmin ? (
             <button
               onClick={() => setPropertyOpen(!propertyOpen)}
               className="flex items-center gap-2.5 px-3 py-1.5 text-sm font-semibold text-foreground bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 rounded-lg transition-colors"
             >
               <Crown className="w-4 h-4 text-amber-500 flex-shrink-0" />
-              <div className="flex flex-col text-left">
-                <span className="text-xs font-bold leading-tight truncate max-w-[190px]">
+              <div className="flex flex-col text-left min-w-0">
+                <span className="text-xs font-bold leading-tight truncate max-w-[115px] sm:max-w-[190px]">
                   {hotelSettings.hotelName || user?.propertyName || 'Pilih Properti'}
                 </span>
-                <span className="text-[10px] text-muted-foreground font-normal truncate max-w-[190px]">
+                <span className="hidden sm:block text-[10px] text-muted-foreground font-normal truncate max-w-[190px]">
                   {hotelSettings.city || 'Super Admin'}
                 </span>
               </div>
-              <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+              <ChevronDown className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
             </button>
           ) : (
-            <div className="flex items-center gap-2.5 px-3 py-1.5 text-sm font-semibold text-foreground bg-muted/60 border border-border rounded-lg">
+            <div className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 text-sm font-semibold text-foreground bg-muted/60 border border-border rounded-lg min-w-0">
               <Building2 className="w-4 h-4 text-primary flex-shrink-0" />
-              <div className="flex flex-col text-left">
-                <span className="text-xs font-bold leading-tight truncate max-w-[190px]">
+              <div className="flex flex-col text-left min-w-0">
+                <span className="text-xs font-bold leading-tight truncate max-w-[120px] sm:max-w-[190px]">
                   {hotelSettings.hotelName || user?.propertyName || 'Hotel PMS'}
                 </span>
-                <span className="text-[10px] text-muted-foreground font-normal truncate max-w-[190px]">
+                <span className="hidden sm:block text-[10px] text-muted-foreground font-normal truncate max-w-[190px]">
                   {hotelSettings.city || 'Surakarta'}
                 </span>
               </div>
@@ -153,25 +165,34 @@ export function Topbar({ onOpenCommand }: TopbarProps) {
           )}
         </div>
 
-        {/* Global Command Menu / Search trigger */}
+        {/* Global Command Menu / Search trigger (Desktop) */}
         <button
           onClick={onOpenCommand}
-          className="flex items-center justify-between flex-1 px-3.5 py-2 text-sm text-muted-foreground bg-muted/40 hover:bg-muted/70 border border-border rounded-lg transition-colors group"
+          className="hidden md:flex items-center justify-between flex-1 px-3.5 py-2 text-sm text-muted-foreground bg-muted/40 hover:bg-muted/70 border border-border rounded-lg transition-colors group min-w-0"
         >
           <div className="flex items-center gap-2.5 truncate">
-            <Search className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+            <Search className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors flex-shrink-0" />
             <span className="truncate">{t('common.search')}</span>
           </div>
-          <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-medium font-mono text-muted-foreground bg-card border border-border rounded shadow-xs">
+          <kbd className="hidden lg:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-medium font-mono text-muted-foreground bg-card border border-border rounded shadow-xs flex-shrink-0">
             Ctrl+K
           </kbd>
         </button>
       </div>
 
-      {/* Right Controls: Language, Theme, Notifications, User & Logout */}
-      <div className="flex items-center gap-3">
+      {/* Right Controls: Search (Mobile), Language, Theme, Notifications, User & Logout */}
+      <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
+        <button
+          type="button"
+          onClick={onOpenCommand}
+          className="md:hidden p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg border border-border transition-colors"
+          title="Cari"
+        >
+          <Search className="w-4 h-4" />
+        </button>
+
         {/* Language Switcher */}
-        <div className="flex items-center p-1 bg-muted/60 border border-border rounded-lg text-xs font-semibold">
+        <div className="hidden sm:flex items-center p-1 bg-muted/60 border border-border rounded-lg text-xs font-semibold">
           <button
             onClick={() => setLocale('id')}
             className={`px-2 py-1 rounded transition-colors ${
